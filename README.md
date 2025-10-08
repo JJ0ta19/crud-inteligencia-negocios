@@ -16,9 +16,10 @@ Este es un sistema completo de gestión de inventarios desarrollado con Spring B
 ### Backend
 - **Spring Boot 3.2.0**
 - **Spring Data JPA**
-- **PostgreSQL**
+- **PostgreSQL** (Puerto 5000)
 - **Hibernate**
 - **Maven**
+- **Swagger/OpenAPI** para documentación de API
 
 ### Frontend
 - **HTML5**
@@ -30,28 +31,67 @@ Este es un sistema completo de gestión de inventarios desarrollado con Spring B
 
 - Java 17 o superior
 - Maven 3.6+
-- PostgreSQL 12+
-- Node.js (para el servidor frontend)
+- PostgreSQL 12+ (Puerto 5000)
+- Node.js (para el servidor frontend - Puerto 3000)
 
-## ⚙️ Configuración
+## ⚙️ Configuración e Instalación
 
-### Base de Datos
-1. Crear una base de datos PostgreSQL llamada `supermercado_inventario`
-2. Configurar el usuario y contraseña en `application.properties`
+### 1. Base de Datos PostgreSQL
+- **Puerto**: 5000
+- **Base de datos**: `supermercado_inventario`
+- **Usuario**: postgres
+- **Contraseña**: 123456
 
-### Backend
-```bash
-cd backend
-./mvnw spring-boot:run
+Crear la base de datos:
+```sql
+CREATE DATABASE supermercado_inventario;
 ```
 
-### Frontend
+### 2. Backend (Spring Boot)
 ```bash
+# Navegar a la carpeta backend
+cd backend
+
+# Ejecutar el proyecto con variables de entorno
+$env:SPRING_DATASOURCE_URL="jdbc:postgresql://localhost:5000/supermercado_inventario"; $env:SPRING_DATASOURCE_PASSWORD="123456"; .\mvnw.cmd spring-boot:run
+```
+
+El backend se ejecutará en: **http://localhost:8080**
+
+### 3. Frontend
+```bash
+# Navegar a la carpeta frontend
 cd frontend
+
+# Servir archivos estáticos
 npx serve -s . -l 3000
 ```
 
+El frontend se ejecutará en: **http://localhost:3000**
+
+### 4. Acceso a la Aplicación
+Una vez que ambos servicios estén ejecutándose:
+- **Frontend**: http://localhost:3000
+- **Backend API**: http://localhost:8080
+- **📖 Swagger UI (Documentación API)**: http://localhost:8080/swagger-ui/index.html#/
+
+El sistema cargará automáticamente datos de prueba (10 productos, 10 categorías, 10 proveedores)
+
+## 📖 Documentación API Interactiva
+
+La documentación completa de la API está disponible a través de Swagger UI:
+
+**🔗 [http://localhost:8080/swagger-ui/index.html#/](http://localhost:8080/swagger-ui/index.html#/)**
+
+Desde aquí puedes:
+- Ver todos los endpoints disponibles
+- Probar las APIs directamente
+- Ver los modelos de datos
+- Descargar la especificación OpenAPI
+
 ## 🌐 Endpoints API
+
+> **📖 Documentación Completa**: Accede a Swagger UI en http://localhost:8080/swagger-ui/index.html#/ para ver la documentación interactiva completa de la API.
 
 ### Productos
 - `GET /api/productos` - Listar productos
@@ -99,10 +139,16 @@ La interfaz incluye:
 
 ## 🔧 Variables de Entorno
 
-```properties
-SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5000/supermercado_inventario
-SPRING_DATASOURCE_USERNAME=tu_usuario
-SPRING_DATASOURCE_PASSWORD=tu_contraseña
+Para Windows PowerShell:
+```powershell
+$env:SPRING_DATASOURCE_URL="jdbc:postgresql://localhost:5000/supermercado_inventario"
+$env:SPRING_DATASOURCE_PASSWORD="123456"
+```
+
+Para Linux/Mac:
+```bash
+export SPRING_DATASOURCE_URL="jdbc:postgresql://localhost:5000/supermercado_inventario"
+export SPRING_DATASOURCE_PASSWORD="123456"
 ```
 
 ## 📝 Estructura del Proyecto
