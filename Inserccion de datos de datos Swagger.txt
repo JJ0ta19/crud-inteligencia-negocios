@@ -1,0 +1,13 @@
+Comando para correr el proyecto:
+Set-Location "C:\Users\DJ\Documents\INTELIGENCIA DE NEGOCIOS\Proyecto\backend"; $env:SPRING_DATASOURCE_URL="jdbc:postgresql://localhost:5000/supermercado_inventario"; $env:SPRING_DATASOURCE_PASSWORD="123456"; .\mvnw.cmd spring-boot:run
+
+o
+
+$env:SPRING_DATASOURCE_URL="jdbc:postgresql://localhost:5000/supermercado_inventario"; $env:SPRING_DATASOURCE_PASSWORD="123456"; .\mvnw.cmd spring-boot:run
+
+Swagger:
+http://localhost:8080/swagger-ui/index.html#/
+
+CATEGORIA
+
+

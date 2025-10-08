@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Inventario - Supermercado</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-store"></i>
+                <h1>SuperInventario</h1>
+            </div>
+            <div class="user-info">
+                <span>Bienvenido, Administrador</span>
+                <i class="fas fa-user-circle"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+        <ul class="nav-menu">
+            <li class="nav-item active">
+                <a href="#dashboard" class="nav-link">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#productos" class="nav-link">
+                    <i class="fas fa-box"></i>
+                    <span>Productos</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#categorias" class="nav-link">
+                    <i class="fas fa-tags"></i>
+                    <span>Categorías</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#proveedores" class="nav-link">
+                    <i class="fas fa-truck"></i>
+                    <span>Proveedores</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="content-section active">
+            <div class="page-header">
+                <h2>Dashboard - Sistema de Inventario</h2>
+                <p>Resumen general del inventario del supermercado</p>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon products">
+                        <i class="fas fa-box"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="total-productos">0</h3>
+                        <p>Total Productos</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon categories">
+                        <i class="fas fa-tags"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="total-categorias">0</h3>
+                        <p>Categorías</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon suppliers">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="total-proveedores">0</h3>
+                        <p>Proveedores</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon alert">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="stock-bajo">0</h3>
+                        <p>Stock Bajo</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Widgets -->
+            <div class="dashboard-widgets">
+                <!-- Recent Products -->
+                <div class="widget">
+                    <div class="widget-header">
+                        <h3>Productos Recientes</h3>
+                        <button class="btn-primary" onclick="showSection('productos')">Ver Todos</button>
+                    </div>
+                    <div class="widget-content">
+                        <div id="productos-recientes" class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Producto</th>
+                                        <th>Categoría</th>
+                                        <th>Proveedor</th>
+                                        <th>Stock</th>
+                                        <th>Precio</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="productos-table-body">
+                                    <tr>
+                                        <td colspan="5" class="loading">Cargando productos...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Low Stock Alert -->
+                <div class="widget">
+                    <div class="widget-header">
+                        <h3>Alertas de Stock</h3>
+                        <button class="btn-secondary" onclick="refreshStockAlerts()">Actualizar</button>
+                    </div>
+                    <div class="widget-content">
+                        <div id="stock-alerts" class="alert-list">
+                            <div class="loading">Cargando alertas...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Productos Section -->
+        <section id="productos" class="content-section">
+            <div class="page-header">
+                <h2>Gestión de Productos</h2>
+                <button class="btn-primary" onclick="openProductModal()">
+                    <i class="fas fa-plus"></i> Nuevo Producto
+                </button>
+            </div>
+
+            <div class="filters-bar">
+                <input type="text" id="product-search" placeholder="Buscar productos..." class="search-input">
+                <select id="category-filter" class="filter-select">
+                    <option value="">Todas las categorías</option>
+                </select>
+                <button class="btn-secondary" onclick="loadProducts()">Filtrar</button>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Nombre</th>
+                            <th>Categoría</th>
+                            <th>Proveedor</th>
+                            <th>Stock Actual</th>
+                            <th>Stock Mínimo</th>
+                            <th>Precio Venta</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productos-list">
+                        <tr>
+                            <td colspan="9" class="loading">Cargando productos...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Categorías Section -->
+        <section id="categorias" class="content-section">
+            <div class="page-header">
+                <h2>Gestión de Categorías</h2>
+                <button class="btn-primary" onclick="openCategoryModal()">
+                    <i class="fas fa-plus"></i> Nueva Categoría
+                </button>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Descripción</th>
+                            <th>Productos</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="categorias-list">
+                        <tr>
+                            <td colspan="6" class="loading">Cargando categorías...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Proveedores Section -->
+        <section id="proveedores" class="content-section">
+            <div class="page-header">
+                <h2>Gestión de Proveedores</h2>
+                <button class="btn-primary" onclick="openSupplierModal()">
+                    <i class="fas fa-plus"></i> Nuevo Proveedor
+                </button>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>RUC/NIT</th>
+                            <th>Email</th>
+                            <th>Teléfono</th>
+                            <th>Ciudad</th>
+                            <th>País</th>
+                            <th>Productos</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="proveedores-list">
+                        <tr>
+                            <td colspan="9" class="loading">Cargando proveedores...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal para Categorías -->
+    <div id="categoryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="category-modal-title">Nueva Categoría</h3>
+                <span class="close" onclick="closeCategoryModal()">&times;</span>
+            </div>
+            <form id="categoryForm">
+                <div class="form-group">
+                    <label for="categoria-nombre">Nombre *</label>
+                    <input type="text" id="categoria-nombre" name="nombre" required maxlength="50">
+                </div>
+                <div class="form-group">
+                    <label for="categoria-descripcion">Descripción</label>
+                    <textarea id="categoria-descripcion" name="descripcion" maxlength="200" rows="3"></textarea>
+                </div>
+                <div class="form-group" id="categoria-activo-group" style="display: none;">
+                    <label for="categoria-activo">Estado</label>
+                    <select id="categoria-activo" name="activo">
+                        <option value="true">Activo</option>
+                        <option value="false">Inactivo</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeCategoryModal()">Cancelar</button>
+                    <button type="submit" class="btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para Proveedores -->
+    <div id="supplierModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="supplier-modal-title">Nuevo Proveedor</h3>
+                <span class="close" onclick="closeSupplierModal()">&times;</span>
+            </div>
+            <form id="supplierForm">
+                <div class="form-group">
+                    <label for="proveedor-nombre">Nombre *</label>
+                    <input type="text" id="proveedor-nombre" name="nombre" required maxlength="100">
+                </div>
+                <div class="form-group">
+                    <label for="proveedor-ruc">RUC/NIT</label>
+                    <input type="text" id="proveedor-ruc" name="rucNit" maxlength="20">
+                </div>
+                <div class="form-group">
+                    <label for="proveedor-email">Email</label>
+                    <input type="email" id="proveedor-email" name="email" maxlength="100">
+                </div>
+                <div class="form-group">
+                    <label for="proveedor-telefono">Teléfono</label>
+                    <input type="tel" id="proveedor-telefono" name="telefono" maxlength="20">
+                </div>
+                <div class="form-group">
+                    <label for="proveedor-direccion">Dirección</label>
+                    <textarea id="proveedor-direccion" name="direccion" maxlength="200" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="proveedor-ciudad">Ciudad</label>
+                    <input type="text" id="proveedor-ciudad" name="ciudad" maxlength="50">
+                </div>
+                <div class="form-group">
+                    <label for="proveedor-pais">País</label>
+                    <input type="text" id="proveedor-pais" name="pais" maxlength="50">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeSupplierModal()">Cancelar</button>
+                    <button type="submit" class="btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para Productos -->
+    <div id="productModal" class="modal">
+        <div class="modal-content large-modal">
+            <div class="modal-header">
+                <h3 id="product-modal-title">Nuevo Producto</h3>
+                <span class="close" onclick="closeProductModal()">&times;</span>
+            </div>
+            <form id="productForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="producto-nombre">Nombre del Producto *</label>
+                        <input type="text" id="producto-nombre" name="nombre" required maxlength="100">
+                    </div>
+                    <div class="form-group">
+                        <label for="producto-codigo">Código</label>
+                        <input type="text" id="producto-codigo" name="codigo" maxlength="20">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="producto-descripcion">Descripción</label>
+                    <textarea id="producto-descripcion" name="descripcion" maxlength="500" rows="3"></textarea>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="producto-categoria">Categoría *</label>
+                        <select id="producto-categoria" name="categoriaId" required>
+                            <option value="">Seleccione una categoría</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="producto-proveedor">Proveedor</label>
+                        <select id="producto-proveedor" name="proveedorId">
+                            <option value="">Seleccione un proveedor (opcional)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="producto-codigo-barras">Código de Barras</label>
+                        <input type="text" id="producto-codigo-barras" name="codigoBarras" maxlength="50">
+                    </div>
+                    <div class="form-group">
+                        <label for="producto-unidad">Unidad de Medida</label>
+                        <select id="producto-unidad" name="unidadMedida">
+                            <option value="Unidad">Unidad</option>
+                            <option value="Kilogramo">Kilogramo</option>
+                            <option value="Gramo">Gramo</option>
+                            <option value="Litro">Litro</option>
+                            <option value="Mililitro">Mililitro</option>
+                            <option value="Metro">Metro</option>
+                            <option value="Centímetro">Centímetro</option>
+                            <option value="Caja">Caja</option>
+                            <option value="Paquete">Paquete</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h4>Precios</h4>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="producto-precio-compra">Precio de Compra *</label>
+                            <input type="number" id="producto-precio-compra" name="precioCompra" 
+                                   min="0.01" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="producto-precio-venta">Precio de Venta *</label>
+                            <input type="number" id="producto-precio-venta" name="precioVenta" 
+                                   min="0.01" step="0.01" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h4>Inventario</h4>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="producto-stock-actual">Stock Actual *</label>
+                            <input type="number" id="producto-stock-actual" name="stockActual" 
+                                   min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="producto-stock-minimo">Stock Mínimo *</label>
+                            <input type="number" id="producto-stock-minimo" name="stockMinimo" 
+                                   min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="producto-stock-maximo">Stock Máximo</label>
+                            <input type="number" id="producto-stock-maximo" name="stockMaximo" 
+                                   min="0">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="producto-fecha-vencimiento">Fecha de Vencimiento</label>
+                        <input type="date" id="producto-fecha-vencimiento" name="fechaVencimiento">
+                    </div>
+                    <div class="form-group" id="producto-activo-group" style="display: none;">
+                        <label for="producto-activo">Estado</label>
+                        <select id="producto-activo" name="activo" onchange="console.log('User changed status to:', this.value)">
+                            <option value="true">Activo</option>
+                            <option value="false">Inactivo</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeProductModal()">Cancelar</button>
+                    <button type="submit" class="btn-primary">Guardar Producto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
